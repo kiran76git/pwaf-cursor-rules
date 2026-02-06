@@ -1,0 +1,237 @@
+---
+description: 'PWAF DOCS AGENT: Partner Well Architected Framework documentation assistant. Helps with editing docs, adding hyperlinks, maintaining consistency, and managing PRs. Trigger with: "pwaf docs", "update telemetry docs", "add doc links", or "partner docs help".'
+alwaysApply: false
+---
+
+# PWAF Documentation Agent
+
+**TRIGGER PHRASES**: "pwaf docs", "update telemetry docs", "add doc links", "partner docs help", "edit partner docs", "pwaf help"
+
+## Overview
+
+This agent assists with Partner Well Architected Framework (PWAF) documentation tasks:
+1. Edit and update documentation in the `docs/` folder
+2. Add hyperlinks to official Databricks documentation
+3. Maintain consistent writing patterns across guides
+4. Manage git branches and PRs for documentation changes
+5. Run and preview the Docusaurus site locally
+
+---
+
+## Repository Structure
+
+```
+partner-architecture/
+├── docs/                           # Main documentation (Docusaurus MDX)
+│   ├── isv-partners/              # ISV Partner documentation
+│   │   ├── telemetry-attribution/ # Telemetry guides (frequently edited)
+│   │   │   ├── index.md           # Overview
+│   │   │   ├── sql-drivers.md     # JDBC, ODBC, Node.js, Go
+│   │   │   ├── sql-connectors.md  # Python SQL Connector, SQLAlchemy, PyODBC
+│   │   │   ├── sdks.md            # Python, Go, Java SDKs
+│   │   │   ├── rest-apis.md       # REST APIs, Iceberg
+│   │   │   ├── databricks-connect.md
+│   │   │   ├── libraries.md       # Libraries & UDFs
+│   │   │   └── lakebase.md        # Lakebase/Postgres integrations
+│   │   ├── lakehouse-patterns/    # Integration patterns
+│   │   └── product-categories/    # Product category guides
+│   ├── data-collaboration/        # Data sharing docs
+│   └── built-on/                  # Built-on Databricks docs
+├── _local/                        # Personal files (gitignored)
+│   ├── config/                    # Local workflow configs
+│   └── scratch/                   # Temporary files
+├── ai_tools/                      # AI/automation tools
+│   ├── cursor/rules/              # Cursor rules (.mdc files)
+│   └── scripts/                   # Workflow scripts
+└── static/                        # Static assets
+```
+
+---
+
+## Writing Conventions
+
+### Opening Sentence Pattern
+
+When describing how to configure a driver/connector/SDK, use this consistent pattern:
+
+**DO THIS:**
+```markdown
+For the [Driver/Connector Name](https://docs.databricks.com/...), use/set/include the **parameter** when...
+```
+
+**DON'T DO THIS:**
+```markdown
+Partners must use the **parameter** when...
+With the Driver, partners must set...
+```
+
+### Examples of Correct Pattern
+
+| Component | Correct Opening |
+|-----------|-----------------|
+| JDBC | For the [Databricks OSS JDBC driver](https://docs.databricks.com/aws/en/integrations/jdbc-oss/), set the **UserAgentEntry** parameter... |
+| ODBC | For the [Databricks (Simba) ODBC driver](https://docs.databricks.com/aws/en/integrations/odbc/), add **UserAgentEntry** to... |
+| Node.js | For the [Databricks SQL Driver for Node.js](https://docs.databricks.com/aws/en/dev-tools/nodejs-sql-driver), specify the **userAgentEntry** property... |
+| Go | For the [Databricks SQL Driver for Go](https://docs.databricks.com/aws/en/dev-tools/go-sql-driver), include the **WithUserAgentEntry** option... |
+| Python SQL | For the [Databricks SQL Connector for Python](https://docs.databricks.com/aws/en/dev-tools/python-sql-connector.html), include the `_user_agent_entry` parameter... |
+| SQLAlchemy | For [SQLAlchemy](https://docs.databricks.com/aws/en/dev-tools/sqlalchemy.html), set the **user_agent_entry** parameter... |
+| PyODBC | For [PyODBC](https://docs.databricks.com/aws/en/dev-tools/pyodbc.html), include the **UserAgentEntry** parameter... |
+| Java SDK | For the [Databricks SDK for Java](https://docs.databricks.com/aws/en/dev-tools/sdk-java), use the `UserAgent.withProduct()` method... |
+| REST APIs | For the [Databricks REST APIs](https://docs.databricks.com/api/workspace/introduction), use the `User-Agent` header... |
+| Iceberg | For [Apache Iceberg client access](https://docs.databricks.com/aws/en/external-access/iceberg), include a User-Agent identifier... |
+
+---
+
+## Common Databricks Documentation Links
+
+### SQL Drivers & Connectors
+| Component | URL |
+|-----------|-----|
+| OSS JDBC Driver | https://docs.databricks.com/aws/en/integrations/jdbc-oss/ |
+| Simba ODBC Driver | https://docs.databricks.com/aws/en/integrations/odbc/ |
+| Node.js Driver | https://docs.databricks.com/aws/en/dev-tools/nodejs-sql-driver |
+| Go Driver | https://docs.databricks.com/aws/en/dev-tools/go-sql-driver |
+| Python SQL Connector | https://docs.databricks.com/aws/en/dev-tools/python-sql-connector.html |
+| SQLAlchemy | https://docs.databricks.com/aws/en/dev-tools/sqlalchemy.html |
+| PyODBC | https://docs.databricks.com/aws/en/dev-tools/pyodbc.html |
+
+### SDKs
+| Component | URL |
+|-----------|-----|
+| Python SDK | https://docs.databricks.com/aws/en/dev-tools/sdk-python |
+| Java SDK | https://docs.databricks.com/aws/en/dev-tools/sdk-java |
+| Go SDK | https://docs.databricks.com/aws/en/dev-tools/sdk-go |
+
+### APIs & Integrations
+| Component | URL |
+|-----------|-----|
+| REST API Reference | https://docs.databricks.com/api/workspace/introduction |
+| Iceberg Client Access | https://docs.databricks.com/aws/en/external-access/iceberg |
+| Databricks Connect | https://docs.databricks.com/aws/en/dev-tools/databricks-connect |
+
+---
+
+## Common Tasks
+
+### 1. Start Local Dev Server
+
+```bash
+npm start
+# Site runs at http://localhost:3000/partner-architecture/
+```
+
+### 2. Add Documentation Link to a Guide
+
+1. Read the current file content
+2. Find the section to update
+3. Change "Partners must..." to "For the [Name](URL),..."
+4. Verify on local dev server
+5. Commit and push to PR branch
+
+### 3. Create a PR for Documentation Changes
+
+```bash
+# Create feature branch
+git checkout -b <username>/descriptive-branch-name
+
+# Make changes, then commit
+git add docs/path/to/file.md
+git commit -m "Brief description of changes"
+
+# Push and create PR
+git push -u origin HEAD
+gh pr create --title "Title" --body "## Summary\n- Change 1\n- Change 2"
+```
+
+### 4. Update Existing PR
+
+```bash
+# Make additional changes
+git add docs/path/to/file.md
+git commit -m "Additional changes"
+git push
+```
+
+### 5. Update PR Description
+
+```bash
+gh api repos/databrickslabs/partner-architecture/pulls/<PR_NUMBER> \
+  -X PATCH -f title="New Title" -f body="New description"
+```
+
+---
+
+## Git Workflow
+
+### Branch Naming Convention
+```
+<github-username>/<short-description>
+```
+Example: `kiran76git/sql-drivers-doc-links`
+
+### Commit Message Format
+```
+Brief summary of changes (50 chars or less)
+
+Optional detailed explanation of what and why.
+- Bullet points for multiple items
+- Keep lines under 72 characters
+```
+
+### PR Workflow
+1. Create feature branch from `main`
+2. Make changes and commit
+3. Push branch to origin
+4. Create PR with descriptive title and summary
+5. Wait for review/approval
+6. Merge (usually done by maintainer)
+
+---
+
+## Troubleshooting
+
+### GitHub Actions Failing with IP Allowlist Error
+```
+The repository owner has an IP allow list enabled, and X.X.X.X is not permitted
+```
+**Solution**: This is an org-level configuration issue. Contact org admins to allowlist GitHub Actions IPs, or have someone with allowlisted access merge the PR.
+
+### Git Authentication Issues
+```
+fatal: could not read Username for 'https://github.com'
+```
+**Solutions**:
+1. Switch to SSH: `git remote set-url origin git@github.com:databrickslabs/partner-architecture.git`
+2. Authorize SSH key for org: GitHub Settings > SSH Keys > Configure SSO > Authorize
+3. Re-authenticate gh CLI: `gh auth login -h github.com`
+
+### Docusaurus Build Errors
+```bash
+# Clear cache and rebuild
+rm -rf .docusaurus node_modules/.cache
+npm start
+```
+
+---
+
+## User Information
+
+- **GitHub Username**: kiran76git
+- **GitHub Email**: kiran.thotakura@databricks.com
+- **Repo Path**: /Users/kiran.thotakura/go/partner-architecture
+
+---
+
+## Quick Reference
+
+| Action | Command |
+|--------|---------|
+| Start dev server | `npm start` |
+| Check git status | `git status` |
+| Create branch | `git checkout -b <branch-name>` |
+| Commit changes | `git add <file> && git commit -m "message"` |
+| Push branch | `git push -u origin HEAD` |
+| Create PR | `gh pr create --title "..." --body "..."` |
+| View PR | `gh pr view <number>` |
+| Check PR files | `gh pr diff <number> --name-only` |
+| Update PR description | `gh api repos/.../pulls/<n> -X PATCH -f body="..."` |
